@@ -1,0 +1,72 @@
+# Roblox Studio MCP Integration
+
+Scaffolding for connecting AI clients (Claude Code, Claude Desktop, Cursor, VS
+Code, etc.) to Roblox Studio's built-in **Model Context Protocol (MCP)**
+server. Once connected, the client can read/write scripts, run Luau code,
+inspect the data model, generate assets, and drive playtests directly inside
+your open Studio session.
+
+This repo does not implement an MCP server itself — Roblox Studio ships one
+built in. What lives here is the connection config and setup tooling for
+wiring an MCP client up to it.
+
+## Prerequisites
+
+1. Roblox Studio, up to date.
+2. In Studio: open **Assistant** → **…** → **Manage MCP Servers** → enable
+   **Enable Studio as MCP server**.
+3. Keep Studio open with a place loaded while your MCP client is connected.
+
+## Quick start
+
+**Claude Code** — this repo's [`.mcp.json`](./.mcp.json) already points at
+the Windows launcher (`%LOCALAPPDATA%\Roblox\mcp.bat`). Open this repo in
+Claude Code on the same machine as Studio and it picks the server up
+automatically. On macOS, swap in
+[`mcp/claude_code.macos.json`](mcp/claude_code.macos.json) instead (see
+below).
+
+**Other clients** — copy the relevant snippet from [`mcp/`](mcp/) into your
+client's config, or run the setup script for your OS:
+
+```powershell
+# Windows (PowerShell)
+./scripts/setup-mcp.ps1 -Client claude-desktop   # or: cursor, vscode
+```
+
+```bash
+# macOS
+./scripts/setup-mcp.sh --client claude-desktop   # or: cursor, vscode
+```
+
+The scripts merge the `Roblox_Studio` server entry into the target client's
+config file without clobbering any other servers already configured there,
+and write a timestamped `.bak` alongside the original before touching it.
+
+## Connection details
+
+| Platform | Command |
+|---|---|
+| Windows | `cmd.exe /c %LOCALAPPDATA%\Roblox\mcp.bat` |
+| macOS | `/Applications/RobloxStudio.app/Contents/MacOS/StudioMCP` |
+
+Full JSON snippets per client live in [`mcp/`](mcp/); see
+[`mcp/README.md`](mcp/README.md) for the complete list of MCP tools Studio
+exposes (script editing, asset generation, Luau execution, playtesting,
+input simulation, etc.).
+
+## Known gotcha: spaces in your Windows username
+
+Studio's generated `mcp.bat` has been observed to break when the Windows
+user profile path contains a space (e.g. `C:\Users\Jane Doe\...`), because
+the generated batch syntax mishandles the `if/else` across lines. If the
+server won't start and your username has a space in it, use the absolute
+path form instead of `%LOCALAPPDATA%` and file a bug with Roblox if it
+persists — this is a known Studio issue, not something these configs can
+work around.
+
+## Security
+
+MCP clients you connect can read and modify content in your open Roblox
+place. Only connect clients you trust, and don't enable the MCP server on a
+machine where untrusted processes could reach the local port it listens on.
