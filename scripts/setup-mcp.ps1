@@ -20,7 +20,7 @@ if (-not $Scope) {
 }
 
 $RobloxStudioCommand = 'cmd.exe'
-$RobloxStudioArgs = @('/c', '%LOCALAPPDATA%\Roblox\mcp.bat')
+$RobloxStudioArgs = @('/c', 'cd /d %LOCALAPPDATA%\Roblox && .\mcp.bat')
 
 function Get-ConfigPath {
     param([string]$Client, [string]$Scope)
@@ -60,7 +60,7 @@ if (-not $config.PSObject.Properties[$serverKey]) {
     $config | Add-Member -MemberType NoteProperty -Name $serverKey -Value ([pscustomobject]@{})
 }
 
-$serverEntry = if ($Client -eq 'vscode') {
+$serverEntry = if ($Client -in @('vscode', 'claude-code')) {
     [pscustomobject]@{
         type    = 'stdio'
         command = $RobloxStudioCommand

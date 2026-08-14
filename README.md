@@ -20,11 +20,15 @@ wiring an MCP client up to it.
 ## Quick start
 
 **Claude Code** — this repo's [`.mcp.json`](./.mcp.json) already points at
-the Windows launcher (`%LOCALAPPDATA%\Roblox\mcp.bat`). Open this repo in
-Claude Code on the same machine as Studio and it picks the server up
-automatically. On macOS, swap in
+the Windows launcher. Open this repo in Claude Code on the same machine as
+Studio and it picks the server up automatically. On macOS, swap in
 [`mcp/claude_code.macos.json`](mcp/claude_code.macos.json) instead (see
-below).
+below). To register it outside a project instead (or with a different
+project), use the CLI directly:
+
+```
+claude mcp add --transport stdio Roblox_Studio -- "cmd.exe" "/c" "cd /d %LOCALAPPDATA%\Roblox && .\mcp.bat"
+```
 
 **Other clients** — copy the relevant snippet from [`mcp/`](mcp/) into your
 client's config, or run the setup script for your OS:
@@ -47,7 +51,7 @@ and write a timestamped `.bak` alongside the original before touching it.
 
 | Platform | Command |
 |---|---|
-| Windows | `cmd.exe /c %LOCALAPPDATA%\Roblox\mcp.bat` |
+| Windows | `cmd.exe /c cd /d %LOCALAPPDATA%\Roblox && .\mcp.bat` |
 | macOS | `/Applications/RobloxStudio.app/Contents/MacOS/StudioMCP` |
 
 Full JSON snippets per client live in [`mcp/`](mcp/); see
@@ -59,11 +63,11 @@ input simulation, etc.).
 
 Studio's generated `mcp.bat` has been observed to break when the Windows
 user profile path contains a space (e.g. `C:\Users\Jane Doe\...`), because
-the generated batch syntax mishandles the `if/else` across lines. If the
-server won't start and your username has a space in it, use the absolute
-path form instead of `%LOCALAPPDATA%` and file a bug with Roblox if it
-persists — this is a known Studio issue, not something these configs can
-work around.
+the generated batch syntax mishandles the `if/else` across lines. The
+`cd /d %LOCALAPPDATA%\Roblox && .\mcp.bat` form used by this repo's configs
+(rather than invoking the absolute path directly) is the workaround for
+that. If it still fails, file a bug with Roblox — this is a Studio-side
+issue.
 
 ## Security
 

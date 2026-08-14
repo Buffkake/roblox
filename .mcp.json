@@ -1,10 +1,11 @@
 {
   "mcpServers": {
     "Roblox_Studio": {
+      "type": "stdio",
       "command": "cmd.exe",
       "args": [
         "/c",
-        "%LOCALAPPDATA%\\Roblox\\mcp.bat"
+        "cd /d %LOCALAPPDATA%\\Roblox && .\\mcp.bat"
       ]
     }
   }

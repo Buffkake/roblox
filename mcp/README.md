@@ -8,10 +8,25 @@ server**), then point any MCP-capable client at the launcher below.
 
 | Platform | Command |
 |---|---|
-| Windows | `cmd.exe /c %LOCALAPPDATA%\Roblox\mcp.bat` |
+| Windows | `cmd.exe /c cd /d %LOCALAPPDATA%\Roblox && .\mcp.bat` |
 | macOS | `/Applications/RobloxStudio.app/Contents/MacOS/StudioMCP` |
 
 There is no Linux build of Roblox Studio, so there's no Linux launcher.
+
+## Registering with the Claude Code CLI
+
+Instead of editing `.mcp.json` by hand, `claude mcp add` registers the
+server directly:
+
+```
+claude mcp add --transport stdio Roblox_Studio -- "cmd.exe" "/c" "cd /d %LOCALAPPDATA%\Roblox && .\mcp.bat"
+```
+
+This is the command this repo's top-level [`.mcp.json`](../.mcp.json)
+encodes. The `cd /d ... && .\mcp.bat` form runs the batch file relatively
+from inside its own directory rather than invoking it by absolute path —
+useful if the direct-path form in the table above misbehaves for you (see
+Troubleshooting below).
 
 ## Per-client config files
 
@@ -62,9 +77,11 @@ Once connected, the server exposes:
   that Studio itself has the MCP server enabled and a place open.
 - **Windows username has a space in it**: Studio's generated `mcp.bat` has
   a known bug where it fails to launch `StudioMCP.exe` when the profile
-  path contains a space. Some clients also fail to expand `%LOCALAPPDATA%`
-  — if so, substitute the literal absolute path
-  (`C:\Users\<name>\AppData\Local\Roblox\mcp.bat`) in your config.
+  path contains a space. Two workarounds, in order of preference: (1) use
+  the `cd /d %LOCALAPPDATA%\Roblox && .\mcp.bat` form from the table above
+  instead of invoking the absolute path directly, or (2) if a client still
+  fails to expand `%LOCALAPPDATA%` at all, substitute the literal absolute
+  path (`C:\Users\<name>\AppData\Local\Roblox\mcp.bat`) in your config.
 - **JSON errors**: check for missing commas/brackets — most clients fail
   silently on malformed config rather than showing a parse error.
 - Restart both Studio and the MCP client after any config change.
